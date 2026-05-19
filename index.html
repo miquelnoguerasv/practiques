@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control d'Hores — Conveni de Pràctiques 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#F5F3EE;--surface:#FFF;--raised:#FAFAF8;
+  --ink:#1A1A1A;--ink2:#5A5A5A;--ink3:#999;
+  --blue:#2563EB;--blue-l:#DBEAFE;--blue-d:#1D4ED8;
+  --green:#059669;--green-l:#D1FAE5;--green-d:#047857;
+  --amber:#D97706;--amber-l:#FEF3C7;
+  --red:#DC2626;--red-l:#FEE2E2;
+  --purple:#7C3AED;--purple-l:#EDE9FE;
+  --orange:#EA580C;--orange-l:#FFF7ED;
+  --cyan:#0891B2;--cyan-l:#CFFAFE;
+  --fuchsia:#C026D3;--fuchsia-l:#FDF4FF;
+  --bdr:#E5E2DB;
+  --sh:0 1px 3px rgba(0,0,0,.05);
+  --sh2:0 4px 14px rgba(0,0,0,.07);
+  --sh3:0 8px 28px rgba(0,0,0,.1);
+  --r:12px;--r2:16px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;}
+.page{max-width:1120px;margin:0 auto;padding:28px 20px 70px;}
+
+.hdr{text-align:center;margin-bottom:32px;}
+.hdr-badge{display:inline-block;font-size:9.5px;letter-spacing:2.5px;text-transform:uppercase;color:var(--blue);font-weight:700;background:var(--blue-l);padding:5px 14px;border-radius:20px;margin-bottom:10px;}
+.hdr h1{font-family:'Fraunces',serif;font-size:26px;font-weight:800;letter-spacing:-.4px;margin-bottom:4px;}
+.hdr p{color:var(--ink2);font-size:13px;}
+.hdr .sub{color:var(--ink3);font-size:11px;margin-top:4px;}
+
+/* SYNC INDICATOR */
+.sync-bar{display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 14px;border-radius:20px;font-size:10px;font-weight:600;margin:0 auto 20px;width:fit-content;transition:all .3s;}
+.sync-bar.ok{background:var(--green-l);color:var(--green);}
+.sync-bar.loading{background:var(--amber-l);color:var(--amber);}
+.sync-bar.err{background:var(--red-l);color:var(--red);}
+.sync-dot{width:7px;height:7px;border-radius:50%;animation:pulse 2s infinite;}
+.sync-bar.ok .sync-dot{background:var(--green);}
+.sync-bar.loading .sync-dot{background:var(--amber);}
+.sync-bar.err .sync-dot{background:var(--red);}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:24px;}
+.st{background:var(--surface);border:1px solid var(--bdr);border-radius:var(--r);padding:14px 10px;text-align:center;box-shadow:var(--sh);}
+.st .sl{font-size:8.5px;letter-spacing:1.8px;text-transform:uppercase;color:var(--ink3);font-weight:700;margin-bottom:3px;}
+.st .sv{font-family:'Fraunces',serif;font-size:22px;font-weight:800;}
+.st .ss{font-size:10px;color:var(--ink2);margin-top:1px;}
+
+.prog{background:var(--surface);border:1px solid var(--bdr);border-radius:var(--r);padding:16px 18px;margin-bottom:24px;box-shadow:var(--sh);}
+.prog-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;}
+.prog-top span{font-size:11px;font-weight:600;color:var(--ink2);}
+.prog-top .pv{font-family:'Fraunces',serif;font-size:14px;font-weight:700;color:var(--blue);}
+.prog-bar{height:12px;background:#EAE8E2;border-radius:8px;position:relative;overflow:visible;}
+.prog-fill{position:absolute;top:0;left:0;height:100%;border-radius:8px;transition:width .8s cubic-bezier(.22,1,.36,1);}
+.pf-w{background:linear-gradient(90deg,var(--green),#34D399);z-index:2;}
+.pf-p{background:linear-gradient(90deg,var(--blue),#93C5FD);z-index:1;opacity:.25;}
+.prog-mk{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--green-d);border-radius:2px;z-index:3;}
+.prog-mk::after{content:'450h';position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:8px;font-weight:700;color:var(--green-d);}
+.prog-bot{display:flex;justify-content:space-between;margin-top:6px;font-size:10px;}
+.prog-bot .pw{color:var(--green);font-weight:600;}
+.prog-bot .pp{color:var(--blue);font-weight:600;}
+
+.tb{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:18px;}
+.legend{display:flex;flex-wrap:wrap;gap:8px;}
+.lg{display:flex;align-items:center;gap:4px;font-size:9.5px;color:var(--ink2);font-weight:500;}
+.ld{width:9px;height:9px;border-radius:3px;}
+.ld-85{background:var(--blue-l);border:1.5px solid var(--blue);}
+.ld-75{background:var(--cyan-l);border:1.5px solid var(--cyan);}
+.ld-55{background:var(--amber-l);border:1.5px solid var(--amber);}
+.ld-ex{background:var(--orange-l);border:1.5px solid var(--orange);}
+.ld-fe{background:var(--purple-l);border:1.5px solid var(--purple);}
+.ld-va{background:var(--red-l);border:1.5px solid var(--red);}
+.ld-cl{background:#F3F4F6;border:1.5px solid #D1D5DB;}
+.ld-wk{background:var(--green-l);border:1.5px solid var(--green);}
+.tba{display:flex;gap:6px;}
+.btn{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;padding:6px 12px;border-radius:8px;border:1px solid var(--bdr);background:var(--surface);color:var(--ink);cursor:pointer;transition:all .15s;}
+.btn:hover{border-color:var(--blue);color:var(--blue);box-shadow:var(--sh);}
+.btn-d:hover{border-color:var(--red);color:var(--red);}
+.btn-e{background:var(--blue);color:#fff;border-color:var(--blue);}
+.btn-e:hover{background:var(--blue-d);color:#fff;}
+
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+.mc{background:var(--surface);border:1px solid var(--bdr);border-radius:var(--r2);overflow:hidden;box-shadow:var(--sh);}
+.mc.span{grid-column:1/-1;max-width:50%;justify-self:center;}
+.mh{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bdr);background:var(--raised);}
+.mn{font-family:'Fraunces',serif;font-size:16px;font-weight:700;}
+.mp{display:flex;gap:5px;}
+.mpl{font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:12px;}
+.mpl-p{background:var(--blue-l);color:var(--blue);}
+.mpl-w{background:var(--green-l);color:var(--green);}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);padding:8px;gap:2px;}
+.ch{text-align:center;font-size:8px;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink3);font-weight:700;padding:3px 0 4px;}
+
+.dc{position:relative;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:7px;cursor:pointer;transition:all .12s;border:2px solid transparent;user-select:none;}
+.dc:not(.em):not(.we):hover{transform:scale(1.1);box-shadow:var(--sh2);z-index:2;}
+.dc:not(.em):not(.we):active{transform:scale(.95);}
+.dn{font-weight:600;font-size:11px;line-height:1;}
+.dh{font-size:7px;font-weight:700;margin-top:1px;line-height:1;}
+.dt{font-size:4.5px;font-weight:700;margin-top:.5px;letter-spacing:.3px;text-transform:uppercase;}
+.dc.wk{border-color:var(--green)!important;box-shadow:0 0 0 1px var(--green-l);}
+.dc.wk::after{content:'✓';position:absolute;top:1px;right:2px;font-size:6px;color:var(--green);font-weight:800;}
+
+.d85{background:var(--blue-l);color:var(--blue);}
+.d75{background:var(--cyan-l);color:var(--cyan);}
+.d55{background:var(--amber-l);color:var(--amber);}
+.dex{background:var(--orange-l);color:var(--orange);}
+.dva{background:var(--red-l);color:var(--red);}
+.dfe{background:var(--purple-l);color:var(--purple);}
+.dcl{background:#F3F4F6;color:#9CA3AF;cursor:default!important;}
+.we{color:#C8C8C8;cursor:default!important;font-weight:400;}
+.dfr{background:transparent;color:var(--ink3);}
+.dcu{background:var(--blue-l);color:var(--blue);}
+.em{visibility:hidden;}
+
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(5px);z-index:100;justify-content:center;align-items:center;}
+.mo.on{display:flex;}
+.md{background:var(--surface);border-radius:var(--r2);box-shadow:var(--sh3);width:380px;max-width:94vw;overflow:hidden;animation:mIn .2s ease;}
+@keyframes mIn{from{opacity:0;transform:scale(.96) translateY(6px);}to{opacity:1;transform:none;}}
+.md-h{padding:16px 20px 10px;border-bottom:1px solid var(--bdr);}
+.md-h h3{font-family:'Fraunces',serif;font-size:17px;font-weight:700;}
+.md-h p{font-size:11px;color:var(--ink2);margin-top:1px;}
+.md-h .time-info{font-size:12px;color:var(--blue);font-weight:600;margin-top:6px;padding:6px 10px;background:var(--blue-l);border-radius:8px;display:flex;align-items:center;gap:6px;}
+.md-h .time-info svg{flex-shrink:0;}
+.md-b{padding:14px 20px;}
+.mf{margin-bottom:11px;}
+.mf label{display:block;font-size:9.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink3);margin-bottom:4px;}
+.mf select,.mf input[type="number"],.mf input[type="text"]{width:100%;padding:8px 11px;border:1px solid var(--bdr);border-radius:7px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--ink);background:var(--raised);outline:none;transition:border-color .15s;}
+.mf select:focus,.mf input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+.mck{display:flex;align-items:center;gap:9px;padding:7px 0;cursor:pointer;}
+.mck input[type="checkbox"]{width:17px;height:17px;accent-color:var(--green);cursor:pointer;}
+.mck span{font-size:13px;font-weight:600;}
+.md-f{padding:10px 20px 14px;display:flex;gap:7px;justify-content:flex-end;border-top:1px solid var(--bdr);}
+.md-f .btn{padding:8px 16px;}
+.btn-p{background:var(--blue);color:#fff;border-color:var(--blue);}
+.btn-p:hover{background:var(--blue-d);color:#fff;}
+
+.ws{margin-bottom:24px;}
+.st-t{font-family:'Fraunces',serif;font-size:16px;font-weight:700;margin-bottom:10px;}
+.wt{width:100%;background:var(--surface);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);border-collapse:collapse;}
+.wt thead th{font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink3);font-weight:700;padding:10px 8px;text-align:left;border-bottom:1px solid var(--bdr);background:var(--raised);}
+.wt tbody td{padding:7px 8px;font-size:11px;border-bottom:1px solid var(--bdr);}
+.wt tbody tr:last-child td{border-bottom:none;}
+.wt tbody tr:hover{background:var(--raised);}
+.hb{display:inline-block;padding:1px 6px;border-radius:8px;font-weight:600;font-size:9.5px;}
+.hb-b{background:var(--blue-l);color:var(--blue);}
+.hb-a{background:var(--amber-l);color:var(--amber);}
+.hb-r{background:var(--red-l);color:var(--red);}
+.hb-g{background:var(--green-l);color:var(--green);}
+.cu{font-weight:700;font-size:11px;}
+
+.nc{background:var(--surface);border:1px solid var(--bdr);border-radius:var(--r);padding:16px 18px;box-shadow:var(--sh);}
+.nc ul{list-style:none;}
+.nc li{padding:3px 0;font-size:11px;color:var(--ink2);display:flex;align-items:flex-start;gap:7px;}
+.nc li::before{content:'';width:4px;height:4px;border-radius:50%;background:var(--blue);flex-shrink:0;margin-top:5px;}
+
+.footer{text-align:center;margin-top:32px;padding-top:16px;border-top:1px solid var(--bdr);font-size:10px;color:var(--ink3);}
+
+@media(max-width:720px){
+  .mgrid{grid-template-columns:1fr;}.mc.span{max-width:100%;}
+  .stats{grid-template-columns:repeat(2,1fr);}.stats .st:last-child{grid-column:span 2;}
+  .tb{flex-direction:column;align-items:flex-start;}
+}
+@media print{
+  body{background:#fff;}.page{padding:14px;}
+  .tba,.sync-bar{display:none;}.mc,.st,.prog,.nc,.wt{box-shadow:none;break-inside:avoid;}
+  .dc{cursor:default!important;}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="hdr">
+    <div class="hdr-badge">Conveni de Pràctiques Universitàries</div>
+    <h1>Control d'Hores — Curs 2025/2026</h1>
+    <p>Última setmana de maig — 15 de setembre de 2026 &nbsp;·&nbsp; 450 hores</p>
+    <div class="sub">Fes clic a qualsevol dia per editar hores, afegir notes o marcar-lo com a treballat</div>
+  </div>
+
+  <div class="sync-bar loading" id="syncBar"><div class="sync-dot"></div><span id="syncText">Connectant amb Firebase...</span></div>
+
+  <div class="stats" id="stats"></div>
+  <div class="prog" id="prog"></div>
+
+  <div class="tb">
+    <div class="legend">
+      <div class="lg"><div class="ld ld-85"></div>8.5h</div>
+      <div class="lg"><div class="ld ld-75"></div>7.5h</div>
+      <div class="lg"><div class="ld ld-55"></div>5.5h</div>
+      <div class="lg"><div class="ld ld-ex"></div>Examen</div>
+      <div class="lg"><div class="ld ld-fe"></div>Festiu</div>
+      <div class="lg"><div class="ld ld-va"></div>Vacances</div>
+      <div class="lg"><div class="ld ld-cl"></div>Tancada</div>
+      <div class="lg"><div class="ld ld-wk"></div>Treballat ✓</div>
+    </div>
+    <div class="tba">
+      <button class="btn btn-d" onclick="resetAll()">Reiniciar</button>
+      <button class="btn btn-e" onclick="exportJSON()">Exportar</button>
+    </div>
+  </div>
+
+  <div class="mgrid" id="mgrid"></div>
+  <div class="ws" id="ws"></div>
+
+  <div class="st-t">Notes</div>
+  <div class="nc">
+    <ul>
+      <li>Horari general: dilluns a dijous 8:00–16:30 (8.5h), divendres 8:00–13:30 (5.5h).</li>
+      <li>2 de juny: sortida a les 13:00 (5h) per examen universitari a les 15:00.</li>
+      <li>23 de juny: jornada reduïda (5.5h) per vigília de Sant Joan.</li>
+      <li>24 de juny: festiu (Sant Joan).</li>
+      <li>15–17 de juliol: vacances sol·licitades per viatge reservat amb anterioritat.</li>
+      <li>27–30 de juliol: jornada reduïda (7.5h, 8:00–15:30) per horari especial d'empresa.</li>
+      <li>3–21 d'agost: empresa tancada per vacances d'estiu.</li>
+      <li>24–28 d'agost: horari intensiu d'estiu (5.5h, 8:00–13:30).</li>
+      <li>10 de setembre: jornada reduïda (5.5h) per vigília de la Diada.</li>
+      <li>11 de setembre: festiu (Diada de Catalunya).</li>
+      <li>15 de setembre: últim dia de conveni.</li>
+    </ul>
+  </div>
+
+  <div class="footer">Conveni de pràctiques · 450 hores · Maig – Setembre 2026</div>
+</div>
+
+<!-- MODAL -->
+<div class="mo" id="mo" onclick="if(event.target===this)closeM()">
+  <div class="md">
+    <div class="md-h">
+      <h3 id="mTit"></h3>
+      <p id="mDat"></p>
+      <div class="time-info" id="mTime">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span id="mTimeText"></span>
+      </div>
+    </div>
+    <div class="md-b">
+      <div class="mf"><label>Tipus de dia</label>
+        <select id="mType">
+          <option value="85">Jornada completa (8.5h)</option>
+          <option value="75">Jornada reduïda (7.5h)</option>
+          <option value="55">Divendres / Intensiu (5.5h)</option>
+          <option value="exam">Examen universitari</option>
+          <option value="festiu">Festiu</option>
+          <option value="vac">Vacances</option>
+          <option value="closed">Empresa tancada</option>
+          <option value="free">No treballar</option>
+          <option value="custom">Personalitzat</option>
+        </select>
+      </div>
+      <div class="mf"><label>Hores</label><input type="number" id="mH" min="0" max="12" step=".5"></div>
+      <div class="mf"><label>Observacions</label><input type="text" id="mN" placeholder="Opcional"></div>
+      <label class="mck"><input type="checkbox" id="mW"><span>Marcar com a treballat ✓</span></label>
+      <div class="mf" id="mWHw" style="display:none"><label>Hores realment treballades</label><input type="number" id="mWH" min="0" max="12" step=".5"></div>
+    </div>
+    <div class="md-f">
+      <button class="btn" onclick="closeM()">Cancel·lar</button>
+      <button class="btn btn-p" onclick="saveM()">Desar</button>
+    </div>
+  </div>
+</div>
+
+<!-- FIREBASE SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+// ===== FIREBASE CONFIG =====
+const firebaseConfig = {
+  apiKey: "AIzaSyAJk3xL1wmXUesn12QWrUw-6-v9T1Bngng",
+  authDomain: "practiques-df335.firebaseapp.com",
+  projectId: "practiques-df335",
+  storageBucket: "practiques-df335.firebasestorage.app",
+  messagingSenderId: "1083557177599",
+  appId: "1:1083557177599:web:70c78b0eafc034f3dec4ca",
+  databaseURL: "https://practiques-df335-default-rtdb.europe-west1.firebasedatabase.app"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const dbRef = db.ref('schedule');
+
+// ===== SYNC STATUS =====
+function setSync(status, text) {
+  const bar = document.getElementById('syncBar');
+  const txt = document.getElementById('syncText');
+  bar.className = 'sync-bar ' + status;
+  txt.textContent = text;
+}
+
+// ===== CONSTANTS =====
+const TG = 450;
+
+function exitTime(h) {
+  if (!h || h <= 0) return '—';
+  const totalMin = h * 60;
+  const exitH = 8 + Math.floor(totalMin / 60);
+  const exitM = totalMin % 60;
+  return `${String(exitH).padStart(2, '0')}:${String(exitM).padStart(2, '0')}`;
+}
+function scheduleStr(h) {
+  if (!h || h <= 0) return '—';
+  return `8:00 – ${exitTime(h)}`;
+}
+
+function K(y, m, d) { return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`; }
+
+function defaults() {
+  const s = {};
+  function S(k, h, t, n) { s[k] = { h, t, n: n || '', w: false, wh: 0 }; }
+  function WD(y, mo, d1, d2, h, t, n) { for (let d = d1; d <= d2; d++) { const dt = new Date(y, mo - 1, d); if (dt.getDay() === 0 || dt.getDay() === 6) continue; S(K(y, mo, d), h, t, n); } }
+
+  // MAIG
+  S(K(2026,5,25),0,'free','');
+  S(K(2026,5,26),4.5,'custom','');
+  S(K(2026,5,27),5,'custom','');
+  S(K(2026,5,28),6,'custom','');
+  S(K(2026,5,29),5.5,'55','');
+
+  // JUNY
+  S(K(2026,6,1),8.5,'85');
+  S(K(2026,6,2),5,'exam','Examen a les 15:00');
+  S(K(2026,6,3),8.5,'85');
+  S(K(2026,6,4),8.5,'85');
+  S(K(2026,6,5),5.5,'55');
+  WD(2026,6,8,11,8.5,'85'); S(K(2026,6,12),5.5,'55');
+  WD(2026,6,15,18,8.5,'85'); S(K(2026,6,19),5.5,'55');
+  S(K(2026,6,22),8.5,'85');
+  S(K(2026,6,23),5.5,'55','Vigília Sant Joan');
+  S(K(2026,6,24),0,'festiu','Sant Joan');
+  S(K(2026,6,25),8.5,'85');
+  S(K(2026,6,26),5.5,'55');
+  S(K(2026,6,29),8.5,'85'); S(K(2026,6,30),8.5,'85');
+
+  // JULIOL
+  S(K(2026,7,1),8.5,'85'); S(K(2026,7,2),8.5,'85'); S(K(2026,7,3),5.5,'55');
+  WD(2026,7,6,9,8.5,'85'); S(K(2026,7,10),5.5,'55');
+  S(K(2026,7,13),8.5,'85'); S(K(2026,7,14),8.5,'85');
+  S(K(2026,7,15),0,'vac','Vacances sol·licitades');
+  S(K(2026,7,16),0,'vac','Vacances sol·licitades');
+  S(K(2026,7,17),0,'vac','Vacances sol·licitades');
+  WD(2026,7,20,23,8.5,'85'); S(K(2026,7,24),5.5,'55');
+  S(K(2026,7,27),7.5,'75'); S(K(2026,7,28),7.5,'75');
+  S(K(2026,7,29),7.5,'75'); S(K(2026,7,30),7.5,'75');
+  S(K(2026,7,31),5.5,'55');
+
+  // AGOST
+  WD(2026,8,3,21,0,'closed');
+  WD(2026,8,24,28,5.5,'55');
+  S(K(2026,8,31),8.5,'85');
+
+  // SETEMBRE
+  S(K(2026,9,1),8.5,'85'); S(K(2026,9,2),8.5,'85'); S(K(2026,9,3),8.5,'85');
+  S(K(2026,9,4),5.5,'55');
+  S(K(2026,9,7),8.5,'85'); S(K(2026,9,8),8.5,'85'); S(K(2026,9,9),8.5,'85');
+  S(K(2026,9,10),5.5,'55','Vigília Diada');
+  S(K(2026,9,11),0,'festiu','Diada de Catalunya');
+  S(K(2026,9,14),8.5,'85'); S(K(2026,9,15),8.5,'85');
+
+  return s;
+}
+
+let sc = defaults();
+
+// ===== FIREBASE: LOAD & LISTEN =====
+dbRef.on('value', (snapshot) => {
+  const data = snapshot.val();
+  if (data) {
+    sc = data;
+    setSync('ok', 'Sincronitzat ✓');
+  } else {
+    // First time: push defaults to Firebase
+    sc = defaults();
+    dbRef.set(sc).then(() => {
+      setSync('ok', 'Sincronitzat ✓');
+    });
+  }
+  R();
+}, (error) => {
+  setSync('err', 'Error de connexió');
+  console.error('Firebase error:', error);
+});
+
+// Detect connection state
+db.ref('.info/connected').on('value', (snap) => {
+  if (snap.val() === true) {
+    setSync('ok', 'Sincronitzat ✓');
+  } else {
+    setSync('err', 'Sense connexió');
+  }
+});
+
+function save() {
+  setSync('loading', 'Desant...');
+  dbRef.set(sc).then(() => {
+    setSync('ok', 'Sincronitzat ✓');
+  }).catch(() => {
+    setSync('err', 'Error al desar');
+  });
+}
+
+// ===== RENDER =====
+const MS = [{ n: 'Maig', y: 2026, m: 5, p: true, sd: 25 }, { n: 'Juny', y: 2026, m: 6 }, { n: 'Juliol', y: 2026, m: 7 }, { n: 'Agost', y: 2026, m: 8 }, { n: 'Setembre', y: 2026, m: 9 }];
+const DN = ['Dl', 'Dt', 'Dc', 'Dj', 'Dv', 'Ds', 'Dg'];
+const MF = { 5: 'maig', 6: 'juny', 7: 'juliol', 8: 'agost', 9: 'setembre' };
+function dim(y, m) { return new Date(y, m, 0).getDate(); }
+function fdow(y, m) { const d = new Date(y, m - 1, 1).getDay(); return d === 0 ? 6 : d - 1; }
+
+function calc() {
+  let pl = 0, wk = 0, pd = 0, wd = 0;
+  const mP = {}, mW = {}; MS.forEach(mo => { mP[mo.m] = 0; mW[mo.m] = 0; });
+  for (const k in sc) {
+    const s = sc[k]; pl += s.h; if (s.h > 0) pd++;
+    if (s.w) { wk += s.wh; if (s.wh > 0) wd++; }
+    const mm = +k.split('-')[1];
+    if (mP[mm] !== undefined) { mP[mm] += s.h; if (s.w) mW[mm] += s.wh; }
+  }
+  return { pl, wk, pd, wd, mP, mW };
+}
+
+function R() { const c = calc(); rStats(c); rProg(c); rMon(c); rWk(); }
+
+function rStats(c) {
+  const rem = Math.max(0, TG - c.wk), diff = c.pl - TG;
+  document.getElementById('stats').innerHTML = `
+    <div class="st"><div class="sl">Planificades</div><div class="sv" style="color:var(--blue)">${c.pl}h</div><div class="ss">${c.pd} dies</div></div>
+    <div class="st"><div class="sl">Treballades</div><div class="sv" style="color:var(--green)">${c.wk}h</div><div class="ss">${c.wd} dies</div></div>
+    <div class="st"><div class="sl">Objectiu</div><div class="sv" style="color:var(--cyan)">${TG}h</div><div class="ss">Conveni</div></div>
+    <div class="st"><div class="sl">Restants</div><div class="sv" style="color:var(--amber)">${rem}h</div><div class="ss">${c.wk >= TG ? 'Completat 🎉' : 'Per treballar'}</div></div>
+    <div class="st"><div class="sl">Diferència</div><div class="sv" style="color:${diff >= 0 ? 'var(--green)' : 'var(--red)'}">${diff >= 0 ? '+' : ''}${diff}h</div><div class="ss">Planif. vs objectiu</div></div>`;
+}
+
+function rProg(c) {
+  const pP = Math.min(c.pl / TG * 100, 104), pW = Math.min(c.wk / TG * 100, 104);
+  document.getElementById('prog').innerHTML = `
+    <div class="prog-top"><span>Progrés</span><span class="pv">${c.wk}h / ${TG}h (${Math.round(pW)}%)</span></div>
+    <div class="prog-bar">
+      <div class="prog-fill pf-w" style="width:${pW}%"></div>
+      <div class="prog-fill pf-p" style="width:${pP}%"></div>
+      <div class="prog-mk" style="left:min(100%,calc(100% - 2px))"></div>
+    </div>
+    <div class="prog-bot"><span class="pw">Treballades: ${c.wk}h</span><span class="pp">Planificades: ${c.pl}h</span></div>`;
+}
+
+function rMon(c) {
+  const TM = { '85': 'd85', '75': 'd75', '55': 'd55', 'exam': 'dex', 'vac': 'dva', 'festiu': 'dfe', 'closed': 'dcl', 'free': 'dfr', 'edit': 'dfr', 'custom': 'dcu' };
+  document.getElementById('mgrid').innerHTML = MS.map(mo => {
+    const di = dim(mo.y, mo.m);
+    const sD = mo.sd || 1;
+    let off;
+    if (mo.p) { const sd = new Date(mo.y, mo.m - 1, sD); off = sd.getDay(); off = off === 0 ? 6 : off - 1; }
+    else off = fdow(mo.y, mo.m);
+
+    let cells = DN.map(n => `<div class="ch">${n}</div>`).join('');
+    for (let i = 0; i < off; i++) cells += '<div class="dc em"></div>';
+
+    for (let d = sD; d <= di; d++) {
+      const dt = new Date(mo.y, mo.m - 1, d);
+      const dow = dt.getDay();
+      const isWE = dow === 0 || dow === 6;
+      const key = K(mo.y, mo.m, d);
+      const s = sc[key];
+      let cls = 'dc', hL = '', tL = '';
+
+      if (s) {
+        cls += ' ' + (TM[s.t] || 'dfr');
+        if (s.w) cls += ' wk';
+        if (s.t === '85' || s.t === '75' || s.t === '55' || s.t === 'custom') hL = s.h + 'h';
+        else if (s.t === 'exam') { hL = s.h + 'h'; tL = 'EXAM'; }
+        else if (s.t === 'vac') hL = 'VAC';
+        else if (s.t === 'festiu') hL = 'FEST';
+        else if (s.t === 'closed') hL = '—';
+        else if (s.t === 'free') hL = '—';
+      } else if (isWE) { cls += ' we'; }
+
+      const cl = isWE ? '' : `onclick="openM('${key}')"`;
+      cells += `<div class="${cls}" ${cl}><span class="dn">${d}</span>${hL ? `<span class="dh">${hL}</span>` : ''}${tL ? `<span class="dt">${tL}</span>` : ''}</div>`;
+    }
+
+    return `<div class="mc${mo.p ? ' span' : ''}"><div class="mh"><span class="mn">${mo.n} 2026</span><div class="mp"><span class="mpl mpl-p">${c.mP[mo.m]}h plan.</span><span class="mpl mpl-w">${c.mW[mo.m]}h treb.</span></div></div><div class="cg">${cells}</div></div>`;
+  }).join('');
+}
+
+function rWk() {
+  const start = new Date(2026, 4, 25), end = new Date(2026, 8, 15);
+  let mon = new Date(start);
+  let dow = mon.getDay(); if (dow !== 1) mon.setDate(mon.getDate() - (dow === 0 ? 6 : dow - 1));
+  const weeks = [];
+  while (mon <= end) {
+    const fri = new Date(mon); fri.setDate(mon.getDate() + 4);
+    let wP = 0, wW = 0, notes = [];
+    for (let i = 0; i < 5; i++) {
+      const d = new Date(mon); d.setDate(mon.getDate() + i);
+      if (d < start || d > end) continue;
+      const key = K(d.getFullYear(), d.getMonth() + 1, d.getDate());
+      const s = sc[key];
+      if (s) {
+        wP += s.h; if (s.w) wW += s.wh;
+        if (s.t === 'vac') notes.push('Vacances'); if (s.t === 'closed') notes.push('Tancada');
+        if (s.t === 'festiu') notes.push('Festiu'); if (s.t === 'exam') notes.push('Examen');
+      }
+    }
+    const fE = fri > end ? end : fri;
+    weeks.push({ r: `${mon.getDate()}/${mon.getMonth() + 1} – ${fE.getDate()}/${fE.getMonth() + 1}`, p: wP, w: wW, n: [...new Set(notes)].join(', ') });
+    mon.setDate(mon.getDate() + 7);
+  }
+  let cP = 0, cW = 0;
+  const rows = weeks.map(w => {
+    cP += w.p; cW += w.w;
+    let bc = 'hb-b'; if (w.p === 0) bc = 'hb-r'; else if (w.p < 35) bc = 'hb-a';
+    return `<tr><td>${w.r}</td><td><span class="hb ${bc}">${w.p}h</span></td><td><span class="hb hb-g">${w.w}h</span></td><td class="cu">${cP}h / ${cW}h</td><td style="color:var(--ink3);font-size:10px">${w.n || '—'}</td></tr>`;
+  }).join('');
+  document.getElementById('ws').innerHTML = `<div class="st-t">Desglossament Setmanal</div><table class="wt"><thead><tr><th>Setmana</th><th>Planif.</th><th>Treb.</th><th>Acumulat (P/T)</th><th>Notes</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+// ===== MODAL =====
+let curK = null;
+function openM(key) {
+  curK = key;
+  const p = key.split('-'), day = +p[2], mo = +p[1];
+  document.getElementById('mTit').textContent = `${day} de ${MF[mo]} de 2026`;
+
+  const s = sc[key];
+  const tE = document.getElementById('mType'), hE = document.getElementById('mH'), nE = document.getElementById('mN'), wE = document.getElementById('mW'), whE = document.getElementById('mWH');
+
+  if (s) { tE.value = s.t; hE.value = s.h; nE.value = s.n || ''; wE.checked = s.w; whE.value = s.wh || s.h; }
+  else { tE.value = '85'; hE.value = 8.5; nE.value = ''; wE.checked = false; whE.value = 8.5; }
+
+  updateTimeInfo();
+  toggleWH();
+  document.getElementById('mo').classList.add('on');
+}
+function closeM() { document.getElementById('mo').classList.remove('on'); curK = null; }
+
+function updateTimeInfo() {
+  const h = parseFloat(document.getElementById('mH').value) || 0;
+  if (h > 0) { document.getElementById('mTimeText').textContent = `Entrada 8:00 → Sortida ${exitTime(h)} (${h}h)`; document.getElementById('mTime').style.display = 'flex'; }
+  else { document.getElementById('mTime').style.display = 'none'; }
+}
+
+document.getElementById('mH').addEventListener('input', updateTimeInfo);
+document.getElementById('mW').addEventListener('change', toggleWH);
+function toggleWH() { document.getElementById('mWHw').style.display = document.getElementById('mW').checked ? 'block' : 'none'; }
+
+document.getElementById('mType').addEventListener('change', function () {
+  const h = document.getElementById('mH'), v = this.value;
+  if (v === '85') h.value = 8.5; else if (v === '75') h.value = 7.5; else if (v === '55') h.value = 5.5;
+  else if (v === 'exam') h.value = 5; else if (v === 'vac' || v === 'closed' || v === 'free' || v === 'festiu') h.value = 0;
+  else if (v === 'custom') h.value = 0;
+  updateTimeInfo();
+});
+
+function saveM() {
+  if (!curK) return;
+  const t = document.getElementById('mType').value;
+  const h = parseFloat(document.getElementById('mH').value) || 0;
+  const n = document.getElementById('mN').value.trim();
+  const w = document.getElementById('mW').checked;
+  const wh = w ? (parseFloat(document.getElementById('mWH').value) || 0) : 0;
+  sc[curK] = { h, t, n, w, wh };
+  save(); closeM(); R();
+}
+
+function resetAll() {
+  if (confirm('Reiniciar totes les dades als valors per defecte?')) {
+    sc = defaults(); save(); R();
+  }
+}
+
+function exportJSON() {
+  const c = calc();
+  const o = { conveni: 'Pràctiques 2026', objectiu: TG, planificades: c.pl, treballades: c.wk, dies: {} };
+  for (const k in sc) { const s = sc[k]; if (s.h > 0 || s.w) o.dies[k] = { hores: s.h, horari: scheduleStr(s.h), tipus: s.t, nota: s.n, treballat: s.w, horesTreballades: s.wh }; }
+  const b = new Blob([JSON.stringify(o, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'conveni_450h.json'; a.click();
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeM(); });
+</script>
+</body>
+</html>
